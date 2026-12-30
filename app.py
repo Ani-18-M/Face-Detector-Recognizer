@@ -3,6 +3,8 @@ import html
 import io
 import pickle
 import time
+import urllib.request
+import zipfile
 from pathlib import Path
 
 import cv2
@@ -400,15 +402,39 @@ st.markdown(
 # -----------------------------
 # Model Loading & Core Stage 2 Pipeline
 # -----------------------------
+YOLO_RAW_URL = (
+    "https://raw.githubusercontent.com/Ani-18-M/Face-Detector-Recognizer/main/yolov9_face_best.pt"
+)
+
+
+def _is_valid_pt(path: Path) -> bool:
+    if not path.exists() or path.stat().st_size < 10_000_000:
+        return False
+    try:
+        with zipfile.ZipFile(path, "r") as zf:
+            return zf.testzip() is None
+    except Exception:
+        return False
+
+
 def resolve_yolo_weights() -> Path:
     candidates = [
         STAGE2_DIR / "yolov9_face_best.pt",
         STAGE2_DIR.parent / "trained" / "yolov9_face_best.pt",
+        Path("/tmp/yolov9_face_best.pt"),
     ]
     for path in candidates:
-        if path.exists():
+        if _is_valid_pt(path):
             return path
-    return candidates[0]
+
+    # Self-heal if /mount/src checkpoint was truncated during cloud git sync
+    tmp_path = Path("/tmp/yolov9_face_best.pt")
+    urllib.request.urlretrieve(YOLO_RAW_URL, tmp_path)
+    if _is_valid_pt(tmp_path):
+        return tmp_path
+    raise RuntimeError(
+        f"Downloaded yolov9_face_best.pt ({tmp_path.stat().st_size} bytes) failed integrity check."
+    )
 
 
 @st.cache_resource(show_spinner="Initializing Stage 2 Neural Engine (YOLOv9 + SCRFD + ArcFace)...")
