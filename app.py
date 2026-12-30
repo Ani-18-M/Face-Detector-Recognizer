@@ -262,6 +262,18 @@ def match_strict(emb, db: dict, thr: float = 0.50, margin: float = 0.08):
     return "Unknown", best[1]
 
 
+def render_table(df: pd.DataFrame) -> None:
+    """Render a DataFrame as a native Markdown table without pyarrow."""
+    cols = [str(c) for c in df.columns]
+    header = "| " + " | ".join(cols) + " |"
+    sep = "| " + " | ".join(["---"] * len(cols)) + " |"
+    body = [
+        "| " + " | ".join(str(v).replace("|", "\\|") for v in row) + " |"
+        for row in df.itertuples(index=False, name=None)
+    ]
+    st.markdown("\n".join([header, sep, *body]))
+
+
 def run_inference(img_rgb: np.ndarray, cond: str, det_conf: float, rec_thr: float):
     yolo_model, face_app, device = load_models()
     rgb = np.ascontiguousarray(img_rgb[:, :, :3], dtype=np.uint8)
@@ -373,7 +385,7 @@ with tab1:
             )
 
             if rows:
-                st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+                render_table(pd.DataFrame(rows))
             else:
                 st.info("No verified faces passed the confidence and landmark gate.")
         elif pil_in is not None:
@@ -458,7 +470,7 @@ with tab3:
     csv_sweep = RESULTS_DIR / "module2a_threshold_sweep.csv"
     if csv_real.exists():
         st.markdown("**Real `WIDER_val` GT 5-Condition Ablation (`conf = 0.50`)**")
-        st.dataframe(pd.read_csv(csv_real), use_container_width=True, hide_index=True)
+        render_table(pd.read_csv(csv_real))
     if csv_sweep.exists():
         st.markdown("**Clean Confidence Threshold Sweep (`0.40` → `0.70`)**")
-        st.dataframe(pd.read_csv(csv_sweep), use_container_width=True, hide_index=True)
+        render_table(pd.read_csv(csv_sweep))
