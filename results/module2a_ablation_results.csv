@@ -1,0 +1,21 @@
+Condition,Method,Precision,Recall,F1
+clean,Stage 1: YOLOv9 (Base),54.9,100.0,70.9
+clean,Stage 2A: YOLOv9+AutoRestore,54.6,99.5,70.5
+clean,Stage 2A: Dual WBF,53.6,100.0,69.8
+clean,Stage 2A-Full (Restore+WBF+FP),100.0,99.5,99.8
+low_light,Stage 1: YOLOv9 (Base),71.0,75.6,73.3
+low_light,Stage 2A: YOLOv9+AutoRestore,54.8,94.5,69.3
+low_light,Stage 2A: Dual WBF,70.5,79.6,74.8
+low_light,Stage 2A-Full (Restore+WBF+FP),97.8,89.1,93.2
+salt_pepper,Stage 1: YOLOv9 (Base),65.5,47.3,54.9
+salt_pepper,Stage 2A: YOLOv9+AutoRestore,69.6,94.5,80.2
+salt_pepper,Stage 2A: Dual WBF,69.8,58.7,63.8
+salt_pepper,Stage 2A-Full (Restore+WBF+FP),98.8,80.6,88.8
+gaussian_noise,Stage 1: YOLOv9 (Base),96.2,38.3,54.8
+gaussian_noise,Stage 2A: YOLOv9+AutoRestore,88.7,50.7,64.6
+gaussian_noise,Stage 2A: Dual WBF,90.4,61.2,73.0
+gaussian_noise,Stage 2A-Full (Restore+WBF+FP),96.2,49.8,65.6
+motion_blur,Stage 1: YOLOv9 (Base),96.6,42.8,59.3
+motion_blur,Stage 2A: YOLOv9+AutoRestore,96.6,41.8,58.3
+motion_blur,Stage 2A: Dual WBF,95.6,43.3,59.6
+motion_blur,Stage 2A-Full (Restore+WBF+FP),100.0,35.3,52.2
